@@ -1,0 +1,50 @@
+# Environment and credentials (at any directory depth)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+.npmrc
+
+# Dependencies and generated output
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local hosting/database state
+.vercel/
+.supabase/
+supabase/.temp/
+supabase/.branches/
+backups/
+uploads/
+*.dump
+*.sql.gz
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+.cache/
+
+# Personal editor/agent settings and OS files
+.vscode/
+.idea/
+.codex/
+.agents/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local proposals and implementation plans
+/docs/
