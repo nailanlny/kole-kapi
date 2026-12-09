@@ -8,7 +8,7 @@
 
 Kole-Kapi (from the Indonesian *"kolek API"*, "collect API") is a self-hosted tool where technical teams keep their latest Postman collections and environments, together with the full history. Developers publish, and everyone else can always find and download the current version.
 
-> **Status: early development.** Sign-in, projects, members, publishing a collection, downloads, revision history, secret clearing and the activity log work. Partial updates with a preview (Stage 2 of the [backlog](Phase_01/backlog-01.md)) are next. Not ready for production use yet.
+> **Status: early development.** Sign-in, projects, members, publishing collections, partial updates with a preview, downloads, revision history, secret clearing and the activity log work. Environments and pilot readiness (Stage 3 of the [backlog](Phase_01/backlog-01.md)) are next. Not ready for production use yet.
 
 ---
 
@@ -152,7 +152,7 @@ Please do not report vulnerabilities in a public issue. See [SECURITY.md](SECURI
 ## Roadmap
 
 1. ✅ **Basic flow:** login, projects, first upload, download, history, secret clearing, and the activity log.
-2. **Safe partial updates:** preview, request matching, merging, and protection against overwriting.
+2. ✅ **Safe partial updates:** preview, request matching, merging, and protection against overwriting.
 3. **Pilot ready:** environments, a tested backup and restore, and an end-to-end test with a real team.
 4. **Self-hosting extras:** single sign-on (OIDC) and an installation guide for common setups. Docker Compose is already included.
 
