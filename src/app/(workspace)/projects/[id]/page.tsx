@@ -23,7 +23,8 @@ export default async function Project({ params }: { params: Promise<{ id: string
   const access = canAccess(actor, 'manageMembers') ? await projectAccess(db, actor, id) : [];
   return <><Link className="back-link" href="/projects">← All projects</Link>
     <header className="page-header"><p className="eyebrow">PROJECT</p><h1>{project.name}</h1>
-      <p className="muted">{project.description || 'No description yet.'}</p></header>
+      <p className="muted">{project.description || 'No description yet.'}</p>
+      <Link className="start-link" href={`/projects/${id}/start`}>New to this project? Start here →</Link></header>
     <div className="content-split"><section aria-labelledby="collections-title">
       <div className="section-heading"><h2 id="collections-title">Collections</h2><span className="badge">{collections.length}</span></div>
       {collections.length ? <ul className="project-list">{collections.map(collection => <li key={collection.id}>

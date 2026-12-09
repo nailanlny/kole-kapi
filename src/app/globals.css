@@ -97,3 +97,10 @@ details.access-section summary { cursor:pointer; font-weight:600; }
 .variables tr.disabled { color:var(--muted); }
 .key-list { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
 .key-list li { padding:4px 10px; border:1px solid var(--line); border-radius:4px; background:var(--surface); }
+.start-link { display:inline-block; margin-top:4px; font-weight:600; color:var(--accent); }
+.start-steps { padding-left:24px; max-width:820px; }
+.start-steps > li { margin-bottom:36px; padding-left:8px; }
+.start-steps > li::marker { font-weight:700; font-size:1.2rem; color:var(--accent); }
+.variable-list { list-style:none; padding:0; margin:8px 0; }
+.variable-list li { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--line); }
+.variable-list small { flex-basis:100%; }

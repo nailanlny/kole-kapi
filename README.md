@@ -68,12 +68,12 @@ Kole-Kapi lives inside your company's network, so your team keeps control of its
 - **Team-owned data:** Collections and environments stay when the person who uploaded them leaves the team.
 - **Secret clearing:** Token, password, and API key values are removed from collections and environments on upload.
 - **Plain-language change summary:** Each revision says what changed in words, such as "2 requests added, 1 changed", with a list of the requests. BA and PO can follow API changes sprint by sprint without opening Postman.
+- **Start-here page for new members:** Each project has one page with the collections and environments to download, how to import them, and the variables each person must fill in, including variables a collection uses but nobody has defined yet.
 
 ### Proposed after the MVP
 
 These ideas build on what makes Kole-Kapi different. They are proposals, not commitments.
 
-- **Start-here page for new members:** Each project has one page with the collections to download, the environments to use, and the variables each person must fill in.
 - **OpenAPI import:** Teams that already write OpenAPI specifications can publish them alongside Postman collections.
 
 The MVP does not include other formats (Insomnia, OpenAPI), running or testing APIs, a request editor, Git sync, comments, or approvals. The [backlog](Phase_01/backlog-01.md) has the full list.
