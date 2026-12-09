@@ -67,12 +67,12 @@ Kole-Kapi lives inside your company's network, so your team keeps control of its
 - **Roles:** Each project has Admin, Editor, and Viewer roles.
 - **Team-owned data:** Collections and environments stay when the person who uploaded them leaves the team.
 - **Secret clearing:** Token, password, and API key values are removed from collections and environments on upload.
+- **Plain-language change summary:** Each revision says what changed in words, such as "2 requests added, 1 changed", with a list of the requests. BA and PO can follow API changes sprint by sprint without opening Postman.
 
 ### Proposed after the MVP
 
 These ideas build on what makes Kole-Kapi different. They are proposals, not commitments.
 
-- **Plain-language change summary:** Each revision gets a readable summary, such as "2 endpoints added, 1 changed", so BA and PO can follow API changes sprint by sprint.
 - **Start-here page for new members:** Each project has one page with the collections to download, the environments to use, and the variables each person must fill in.
 - **OpenAPI import:** Teams that already write OpenAPI specifications can publish them alongside Postman collections.
 

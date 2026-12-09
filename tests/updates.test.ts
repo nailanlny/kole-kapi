@@ -57,6 +57,11 @@ test('an update waits for review and then publishes A, new B and new C as revisi
   assert.ok(old && !old.document.includes('new B'));
   const detail = await ws.getCollection(db, await actor(db, viewer), collectionId);
   assert.equal(detail?.latest.change_note, 'Sprint 12 changes');
+  // Revision history explains each change in plain words; revision 1 has nothing to compare with.
+  assert.deepEqual(detail?.history.map(row => row.summary), [
+    { added: [], changed: ['POST Payments / B: description', 'POST Payments / C: headers'], removed: [], shared: [] },
+    null,
+  ]);
   assert.equal((await db.query('select * from pending_uploads')).length, 0);
 }));
 

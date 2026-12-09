@@ -1,6 +1,7 @@
 import { requireAccess, canAccess, type Action, type Role, type ProjectGrant } from '../domain/access.ts';
 import { parseCollection } from '../domain/collections.ts';
 import { clearSecrets } from '../domain/secrets.ts';
+import { summarizeChange, type ChangeSummary } from '../domain/change-summary.ts';
 import { memberInput, projectInput } from '../domain/inputs.ts';
 import { hashPassword } from './passwords.ts';
 import { UserError, isUniqueViolation, type Db } from './db.ts';
@@ -172,8 +173,12 @@ export async function publishNewCollection(db: Db, actor: Actor,
 export interface CollectionDetail {
   collection: { id: string; name: string; project_id: string };
   latest: RevisionRow & { document: string };
-  history: RevisionRow[];
+  /** Newest first. `summary` compares a revision with the one before it; null for revision 1 and older ones. */
+  history: (RevisionRow & { summary: ChangeSummary | null })[];
 }
+
+/** How many recent revisions get a change summary. Each one parses two documents of up to 2 MB. */
+export const SUMMARY_REVISIONS = 20;
 
 export async function getCollection(db: Db, actor: Actor, id: string): Promise<CollectionDetail | null> {
   const [collection] = await db.query<CollectionDetail['collection']>('select id, name, project_id from collections where id = $1', [id]);
@@ -182,9 +187,26 @@ export async function getCollection(db: Db, actor: Actor, id: string): Promise<C
     `select revision, change_note, published_at, publisher_name, cleared_secrets
      from collection_revisions where collection_id = $1 order by revision desc`, [id]);
   if (!history.length) return null;
-  const [{ document }] = await db.query<{ document: string }>(
-    'select document from collection_revisions where collection_id = $1 and revision = $2', [id, history[0].revision]);
-  return { collection, latest: { ...history[0], document }, history };
+  const latestRevision = history[0].revision;
+  const documents = new Map((await db.query<{ revision: number; document: string }>(
+    'select revision, document from collection_revisions where collection_id = $1 and revision >= $2',
+    [id, latestRevision - SUMMARY_REVISIONS])).map(row => [row.revision, row.document]));
+  const parsed = new Map<number, ReturnType<typeof parseCollection>>();
+  const load = (revision: number) => {
+    const text = documents.get(revision);
+    if (text === undefined) return undefined;
+    if (!parsed.has(revision)) parsed.set(revision, parseCollection(text));
+    return parsed.get(revision);
+  };
+  const withSummaries = history.map(row => {
+    if (row.revision > latestRevision - SUMMARY_REVISIONS) {
+      const before = load(row.revision - 1);
+      const after = load(row.revision);
+      if (before && after) return { ...row, summary: summarizeChange(before, after) };
+    }
+    return { ...row, summary: null };
+  });
+  return { collection, latest: { ...history[0], document: documents.get(latestRevision)! }, history: withSummaries };
 }
 
 /** Checks access on every call and logs the download. Returns null when missing or not allowed. */

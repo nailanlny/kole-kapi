@@ -5,6 +5,7 @@ import { uuidInput } from '@/domain/inputs';
 import { parseCollection, requestSummaries } from '@/domain/collections';
 import { getCollection } from '@/server/workspace';
 import { formatDate } from '@/lib/format';
+import { describeChange, type ChangeSummary } from '@/domain/change-summary';
 import { canAccess } from '@/domain/access';
 import { ActionForm } from '@/components/action-form';
 import { CollectionFileInput } from '@/components/collection-file-input';
@@ -55,9 +56,24 @@ export default async function Collection({ params, searchParams }: {
       <ul className="member-list">{history.map(revision => <li key={revision.revision}>
         <div><strong>Revision {revision.revision}{revision.revision === latest.revision ? ' · Latest' : ''}</strong>
           <small>{formatDate(revision.published_at)} · {revision.publisher_name}</small>
+          <p className="change-line">{revision.summary ? describeChange(revision.summary)
+            : revision.revision === 1 ? 'First published version.' : null}</p>
+          {revision.summary && <ChangeDetails summary={revision.summary} />}
           <p className="revision-note">{revision.change_note || 'No change note.'}</p></div>
         <a href={`/collections/${id}/download?revision=${revision.revision}`}>Download revision {revision.revision}</a>
       </li>)}</ul>
     </section>
   </>;
+}
+
+function ChangeDetails({ summary }: { summary: ChangeSummary }) {
+  const groups: [string, string[]][] = [
+    ['Added', summary.added], ['Changed', summary.changed], ['Removed', summary.removed], ['Shared settings', summary.shared],
+  ];
+  if (!groups.some(([, items]) => items.length)) return null;
+  return <details className="change-details"><summary>What changed</summary>
+    {groups.filter(([, items]) => items.length).map(([title, items]) => <div key={title}>
+      <h3>{title}</h3><ul>{items.map(item => <li key={item}><code>{item}</code></li>)}</ul>
+    </div>)}
+  </details>;
 }
