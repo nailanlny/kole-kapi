@@ -1,4 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 /** The two operations the migration runner needs from a database client. */
 export interface MigrationClient {
@@ -11,7 +13,8 @@ export interface MigrationClient {
 const NAME = /^\d{4}_[a-z0-9_]+\.sql$/;
 const LOCK = 7_301_420_116; // Arbitrary, constant advisory lock key for Kole-Kapi migrations.
 
-export const MIGRATIONS_DIR = new URL('../../migrations/', import.meta.url);
+/** Resolved from the working directory so it also works inside a bundled server. */
+export const MIGRATIONS_DIR = pathToFileURL(join(process.cwd(), 'migrations') + '/');
 
 /**
  * Applies every pending migration in name order, each in its own transaction.

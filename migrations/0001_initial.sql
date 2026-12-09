@@ -64,6 +64,8 @@ create table collection_revisions (
   published_by uuid not null references members(id) on delete restrict,
   -- Kept as written at publish time, so history reads the same after renames.
   publisher_name text not null,
+  -- Where secret values were removed on upload (MVP-21). Never holds the values themselves.
+  cleared_secrets jsonb not null default '[]'::jsonb check (jsonb_typeof(cleared_secrets) = 'array'),
   primary key (collection_id, revision),
   -- coalesce: a missing key gives null, and CHECK would let a null result through.
   check (coalesce(jsonb_typeof(document::jsonb) = 'object'
