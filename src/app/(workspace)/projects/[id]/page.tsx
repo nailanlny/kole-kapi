@@ -8,6 +8,9 @@ import { CollectionFileInput } from '@/components/collection-file-input';
 import { setProjectAccess } from '@/app/actions/projects';
 import { publishCollection } from '@/app/actions/collections';
 import { getProject, listCollections, projectAccess } from '@/server/workspace';
+import { listEnvironments } from '@/server/environments';
+import { EnvironmentFileInput } from '@/components/environment-file-input';
+import { publishEnvironment } from '@/app/actions/environments';
 
 export default async function Project({ params }: { params: Promise<{ id: string }> }) {
   const { db, actor } = await requireActor();
@@ -15,7 +18,7 @@ export default async function Project({ params }: { params: Promise<{ id: string
   try { id = uuidInput((await params).id); } catch { notFound(); }
   const project = await getProject(db, actor, id);
   if (!project) notFound();
-  const collections = await listCollections(db, actor, id);
+  const [collections, environments] = await Promise.all([listCollections(db, actor, id), listEnvironments(db, actor, id)]);
   const canPublish = canAccess(actor, 'publish', id, actor.grants);
   const access = canAccess(actor, 'manageMembers') ? await projectAccess(db, actor, id) : [];
   return <><Link className="back-link" href="/projects">← All projects</Link>
@@ -36,6 +39,23 @@ export default async function Project({ params }: { params: Promise<{ id: string
         <label>Collection name<input name="name" required maxLength={120} /></label>
         <CollectionFileInput />
         <label>Change note<textarea name="note" maxLength={2000} rows={3} placeholder="For example: First version of the payment API" /></label>
+      </ActionForm>
+    </section>}</div>
+    <div className="content-split access-section"><section aria-labelledby="environments-title">
+      <div className="section-heading"><h2 id="environments-title">Environments</h2><span className="badge">{environments.length}</span></div>
+      {environments.length ? <ul className="project-list">{environments.map(environment => <li key={environment.id}>
+        <Link href={`/environments/${environment.id}`}><div><strong>{environment.name}</strong>
+          <p>Revision {environment.latest_revision} · {environment.variables} variables</p></div><span aria-hidden="true">→</span></Link>
+      </li>)}</ul> : <div className="empty"><span className="empty-mark">{'{ }'}</span><h3>No environments yet</h3>
+        <p>{canPublish ? 'Share base URLs and variable names, such as Development or Staging, so everyone starts from the same setup.' : 'Environments your team publishes will appear here.'}</p></div>}
+    </section>
+    {canPublish && <section className="panel"><h2>New environment</h2>
+      <p className="muted">Published as revision 1. Values of secret variables, such as tokens, are removed before saving.</p>
+      <ActionForm action={publishEnvironment} label="Publish environment">
+        <input type="hidden" name="projectId" value={id} />
+        <label>Environment name<input name="name" maxLength={120} placeholder="Leave empty to use the name in the file" /></label>
+        <EnvironmentFileInput />
+        <label>Change note<textarea name="note" maxLength={2000} rows={2} /></label>
       </ActionForm>
     </section>}</div>
     {access.length > 0 && <section className="access-section"><div className="section-heading"><h2>Project access</h2><span className="badge">ADMIN</span></div>
