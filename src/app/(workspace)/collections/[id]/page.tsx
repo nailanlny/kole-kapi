@@ -1,0 +1,44 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { requireActor } from '@/lib/session';
+import { uuidInput } from '@/domain/inputs';
+import { parseCollection, requestSummaries } from '@/domain/collections';
+import { getCollection } from '@/server/workspace';
+import { formatDate } from '@/lib/format';
+
+export default async function Collection({ params }: { params: Promise<{ id: string }> }) {
+  const { db, actor } = await requireActor();
+  let id: string;
+  try { id = uuidInput((await params).id); } catch { notFound(); }
+  const detail = await getCollection(db, actor, id);
+  if (!detail) notFound();
+  const { collection, latest, history } = detail;
+  const requests = requestSummaries(parseCollection(latest.document));
+  const cleared = latest.cleared_secrets;
+  return <><Link className="back-link" href={`/projects/${collection.project_id}`}>← Back to project</Link>
+    <header className="page-header"><p className="eyebrow">POSTMAN COLLECTION</p><h1>{collection.name}</h1>
+      <p className="muted">Revision {latest.revision} · {requests.length} requests · {formatDate(latest.published_at)} · {latest.publisher_name}</p>
+    </header>
+    <a className="download-link" href={`/collections/${id}/download`}>Download latest collection</a>
+    <p className="caption">&ldquo;Latest&rdquo; means the most recently published revision.</p>
+    {cleared.length > 0 && <section className="notice" aria-labelledby="cleared-title">
+      <strong id="cleared-title">{cleared.length} secret {cleared.length === 1 ? 'value was' : 'values were'} removed on upload.</strong>
+      <p>Fill these in on your own computer after importing into Postman:</p>
+      <ul>{cleared.map(place => <li key={place}><code>{place}</code></li>)}</ul>
+    </section>}
+    <section className="access-section" aria-labelledby="requests-title"><h2 id="requests-title">Requests</h2>
+      {requests.length ? <ul className="request-list">{requests.map((request, index) => <li key={index}>
+        <span className="badge method">{request.method}</span><div><strong>{request.name}</strong>
+          {request.folder && <small>{request.folder}</small>}<code>{request.url || 'No URL yet'}</code></div>
+      </li>)}</ul> : <div className="empty"><p>This collection has no requests yet.</p></div>}
+    </section>
+    <section className="access-section" aria-labelledby="history-title"><h2 id="history-title">Revision history</h2>
+      <ul className="member-list">{history.map(revision => <li key={revision.revision}>
+        <div><strong>Revision {revision.revision}{revision.revision === latest.revision ? ' · Latest' : ''}</strong>
+          <small>{formatDate(revision.published_at)} · {revision.publisher_name}</small>
+          <p className="revision-note">{revision.change_note || 'No change note.'}</p></div>
+        <a href={`/collections/${id}/download?revision=${revision.revision}`}>Download revision {revision.revision}</a>
+      </li>)}</ul>
+    </section>
+  </>;
+}

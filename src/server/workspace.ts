@@ -16,6 +16,11 @@ export async function loadActor(db: Db, member: SessionMember): Promise<Actor> {
   return { ...member, grants: rows.map(row => ({ memberId: member.id, projectId: row.project_id })) };
 }
 
+/** Turns an input validation error into a message for the person who sent it. */
+function valid<T>(read: () => T): T {
+  try { return read(); } catch (error) { throw new UserError((error as Error).message); }
+}
+
 const can = (actor: Actor, action: Action, projectId?: string) => canAccess(actor, action, projectId, actor.grants);
 const need = (actor: Actor, action: Action, projectId?: string) => requireAccess(actor, action, projectId, actor.grants);
 
@@ -43,7 +48,7 @@ export async function getProject(db: Db, actor: Actor, id: string): Promise<Proj
 
 export async function createProject(db: Db, actor: Actor, input: Record<string, unknown>): Promise<string> {
   need(actor, 'createProject');
-  const { name, description } = projectInput(input);
+  const { name, description } = valid(() => projectInput(input));
   return db.transaction(async tx => {
     const [{ id }] = await tx.query<{ id: string }>(
       'insert into projects(name, description, created_by) values ($1, $2, $3) returning id', [name, description, actor.id]);
@@ -91,7 +96,7 @@ export async function listMembers(db: Db, actor: Actor): Promise<MemberRow[]> {
 
 export async function addMember(db: Db, actor: Actor, input: Record<string, unknown>): Promise<string> {
   need(actor, 'manageMembers');
-  const { name, email, role, password } = memberInput(input);
+  const { name, email, role, password } = valid(() => memberInput(input));
   const hash = await hashPassword(password);
   try {
     return await db.transaction(async tx => {
