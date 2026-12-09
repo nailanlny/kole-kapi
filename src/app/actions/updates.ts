@@ -17,8 +17,8 @@ export async function uploadUpdate(_: FormState, form: FormData): Promise<FormSt
     let collectionId: string;
     try { collectionId = uuidInput(form.get('collectionId')); } catch { throw new UserError('The collection is not valid.'); }
     const file = form.get('file');
-    if (!(file instanceof File) || file.size === 0) throw new UserError('Choose a collection JSON file first.');
-    if (file.size > MAX_COLLECTION_BYTES) throw new UserError('A collection can be at most 2 MB.');
+    if (!(file instanceof File) || file.size === 0) throw new UserError('Choose a Postman collection or OpenAPI file first.');
+    if (file.size > MAX_COLLECTION_BYTES) throw new UserError('A file can be at most 2 MB.');
     uploadId = await startUpdate(db, actor, { collectionId, text: await file.text(), note: form.get('note') });
   });
   if (result.error) return result;

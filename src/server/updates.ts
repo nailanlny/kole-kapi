@@ -4,6 +4,7 @@
 import { canAccess, requireAccess } from '../domain/access.ts';
 import { parseCollection, type CollectionDocument } from '../domain/collections.ts';
 import { clearSecrets } from '../domain/secrets.ts';
+import { readCollectionUpload } from '../domain/openapi.ts';
 import { previewUpdate, applyUpdate, MergeError, type Decisions, type UpdatePreview } from '../domain/merge.ts';
 import { UserError, type Db } from './db.ts';
 import { MAX_NOTE, type Actor } from './workspace.ts';
@@ -33,7 +34,7 @@ export async function startUpdate(db: Db, actor: Actor,
   const note = typeof input.note === 'string' ? input.note.trim() : '';
   if (note.length > MAX_NOTE) throw new UserError(`The change note can be at most ${MAX_NOTE} characters.`);
   let parsed: CollectionDocument;
-  try { parsed = parseCollection(input.text); } catch (error) { throw new UserError((error as Error).message); }
+  try { parsed = readCollectionUpload(input.text).document; } catch (error) { throw new UserError((error as Error).message); }
   const { document, cleared } = clearSecrets(parsed);
   await db.query('delete from pending_uploads where expires_at <= now()');
   const [{ id }] = await db.query<{ id: string }>(

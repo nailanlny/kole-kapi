@@ -17,8 +17,8 @@ export async function publishCollection(_: FormState, form: FormData): Promise<F
     const { db, actor } = await requireActor();
     try { projectId = uuidInput(form.get('projectId')); } catch { throw new UserError('The project is not valid.'); }
     const file = form.get('file');
-    if (!(file instanceof File) || file.size === 0) throw new UserError('Choose a collection JSON file first.');
-    if (file.size > MAX_COLLECTION_BYTES) throw new UserError('A collection can be at most 2 MB.');
+    if (!(file instanceof File) || file.size === 0) throw new UserError('Choose a Postman collection or OpenAPI file first.');
+    if (file.size > MAX_COLLECTION_BYTES) throw new UserError('A file can be at most 2 MB.');
     ({ id } = await workspace.publishNewCollection(db, actor, {
       projectId, name: form.get('name'), note: form.get('note'), text: await file.text(),
     }));

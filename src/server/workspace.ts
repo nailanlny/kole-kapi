@@ -1,6 +1,7 @@
 import { requireAccess, canAccess, type Action, type Role, type ProjectGrant } from '../domain/access.ts';
 import { parseCollection } from '../domain/collections.ts';
 import { clearSecrets } from '../domain/secrets.ts';
+import { readCollectionUpload } from '../domain/openapi.ts';
 import { summarizeChange, type ChangeSummary } from '../domain/change-summary.ts';
 import { memberInput, projectInput } from '../domain/inputs.ts';
 import { hashPassword } from './passwords.ts';
@@ -150,7 +151,7 @@ export async function publishNewCollection(db: Db, actor: Actor,
   const note = typeof input.note === 'string' ? input.note.trim() : '';
   if (note.length > MAX_NOTE) throw new UserError(`The change note can be at most ${MAX_NOTE} characters.`);
   let parsed;
-  try { parsed = parseCollection(input.text); }
+  try { parsed = readCollectionUpload(input.text).document; }
   catch (error) { throw new UserError((error as Error).message); }
   const { document, cleared } = clearSecrets(parsed);
   try {

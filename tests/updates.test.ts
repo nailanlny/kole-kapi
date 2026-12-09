@@ -127,3 +127,21 @@ test('invalid files are rejected at upload with a clear reason', () => withDb(as
   await assert.rejects(startUpdate(db, await actor(db, editor), { collectionId, text: '{"values":[]}', note: '' }), /Postman/);
   await assert.rejects(startUpdate(db, await actor(db, editor), { collectionId, text: 'nope', note: '' }), /not valid JSON/);
 }));
+
+test('an OpenAPI file can be published and later updated like a Postman collection', () => withDb(async db => {
+  const { editor, viewer, projectId } = await setup(db);
+  const spec = (extra: string) => `openapi: 3.0.3
+info: { title: Orders, version: 1.0.0 }
+paths:
+  /orders:
+    get: { tags: [Orders], summary: List orders }${extra}`;
+  const { id } = await ws.publishNewCollection(db, await actor(db, editor), { projectId, name: 'Orders API', note: '', text: spec('') });
+  const uploadId = await startUpdate(db, await actor(db, editor), {
+    collectionId: id, note: 'Sprint 13', text: spec('\n    post: { tags: [Orders], summary: Create order }'),
+  });
+  await publishUpdate(db, await actor(db, editor), uploadId, 1, { choices: {}, remove: [] });
+  const detail = await ws.getCollection(db, await actor(db, viewer), id);
+  assert.deepEqual(requestSummaries(parseCollection(detail!.latest.document)).map(entry => `${entry.method} ${entry.name}`),
+    ['GET List orders', 'POST Create order']);
+  assert.deepEqual(detail?.history[0].summary?.added, ['POST Orders / Create order']);
+}));

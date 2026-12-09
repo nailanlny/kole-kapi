@@ -69,14 +69,13 @@ Kole-Kapi lives inside your company's network, so your team keeps control of its
 - **Secret clearing:** Token, password, and API key values are removed from collections and environments on upload.
 - **Plain-language change summary:** Each revision says what changed in words, such as "2 requests added, 1 changed", with a list of the requests. BA and PO can follow API changes sprint by sprint without opening Postman.
 - **Start-here page for new members:** Each project has one page with the collections and environments to download, how to import them, and the variables each person must fill in, including variables a collection uses but nobody has defined yet.
+- **OpenAPI import:** Upload an OpenAPI 3 file (JSON or YAML) instead of a Postman collection. It becomes a collection grouped by tag, with example bodies, and later uploads update the same requests, so history and change summaries work the same.
 
-### Proposed after the MVP
+### Not included yet
 
-These ideas build on what makes Kole-Kapi different. They are proposals, not commitments.
+The change summary, the start-here page and OpenAPI import were proposed after the MVP and are now built. Ideas for what comes next are welcome in Issues.
 
-- **OpenAPI import:** Teams that already write OpenAPI specifications can publish them alongside Postman collections.
-
-The MVP does not include other formats (Insomnia, OpenAPI), running or testing APIs, a request editor, Git sync, comments, or approvals. The [backlog](Phase_01/backlog-01.md) has the full list.
+The MVP does not include other formats (Insomnia, Swagger 2.0), running or testing APIs, a request editor, Git sync, comments, or approvals. The [backlog](Phase_01/backlog-01.md) has the full list.
 
 ## Self-hosted by design
 
