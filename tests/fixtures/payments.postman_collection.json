@@ -1,0 +1,21 @@
+{
+  "info": {
+    "name": "Payments API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "variable": [{ "key": "baseUrl", "value": "https://example.test" }],
+  "item": [{
+    "name": "Payments",
+    "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["// Collection fixture; not executed by Kole-Kapi"] } }],
+    "item": [
+      { "name": "A — List", "request": { "method": "GET", "url": "{{baseUrl}}/payments" } },
+      { "name": "B — Create", "request": {
+        "method": "POST", "url": "{{baseUrl}}/payments",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"amount\":100}" }
+      }, "response": [] },
+      { "name": "C — Detail", "request": { "method": "GET", "url": "{{baseUrl}}/payments/{{paymentId}}" } }
+    ]
+  }]
+}
