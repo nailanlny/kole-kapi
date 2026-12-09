@@ -32,24 +32,31 @@ export function parseCollection(text: string): CollectionDocument {
   return collection;
 }
 
+/** The URL of a request item as people read it: the raw URL, or one built from its parts. */
+export function requestUrl(request: unknown): string {
+  const url = typeof request === 'string' ? request : (request as ObjectValue | undefined)?.url;
+  if (typeof url === 'string') return url;
+  if (!url || typeof url !== 'object') return '';
+  const parts = url as ObjectValue;
+  if (typeof parts.raw === 'string') return parts.raw;
+  const host = Array.isArray(parts.host) ? parts.host.join('.') : parts.host || '';
+  const path = Array.isArray(parts.path) ? parts.path.map(segment => typeof segment === 'string' ? segment : segment?.value || '').join('/') : parts.path || '';
+  const query = Array.isArray(parts.query) ? parts.query.filter(parameter => !parameter.disabled)
+    .map(parameter => `${parameter.key ?? ''}${parameter.value == null ? '' : `=${parameter.value}`}`).join('&') : '';
+  return `${parts.protocol ? `${parts.protocol}://` : ''}${host}${parts.port ? `:${parts.port}` : ''}${path ? `/${path}` : ''}${query ? `?${query}` : ''}${parts.hash ? `#${parts.hash}` : ''}`;
+}
+
+export function requestMethod(request: unknown): string {
+  return typeof request === 'string' ? 'GET' : String((request as ObjectValue | undefined)?.method || 'GET').toUpperCase();
+}
+
 export function requestSummaries(collection: CollectionDocument) {
   const result: { name: string; folder: string; method: string; url: string }[] = [];
   function visit(items: ObjectValue[], parents: string[]) {
     for (const item of items) {
       const name = typeof item.name === 'string' ? item.name : 'Untitled';
       if (Array.isArray(item.item)) { visit(item.item as ObjectValue[], [...parents, name]); continue; }
-      const request = item.request as string | ObjectValue;
-      const url = typeof request === 'string' ? request : request?.url;
-      let renderedUrl = typeof url === 'string' ? url : '';
-      if (url && typeof url === 'object') {
-        const parts = url as ObjectValue;
-        const host = Array.isArray(parts.host) ? parts.host.join('.') : parts.host || '';
-        const path = Array.isArray(parts.path) ? parts.path.map(segment => typeof segment === 'string' ? segment : segment?.value || '').join('/') : parts.path || '';
-        const query = Array.isArray(parts.query) ? parts.query.filter(parameter => !parameter.disabled)
-          .map(parameter => `${parameter.key ?? ''}${parameter.value == null ? '' : `=${parameter.value}`}`).join('&') : '';
-        renderedUrl = typeof parts.raw === 'string' ? parts.raw : `${parts.protocol ? `${parts.protocol}://` : ''}${host}${parts.port ? `:${parts.port}` : ''}${path ? `/${path}` : ''}${query ? `?${query}` : ''}${parts.hash ? `#${parts.hash}` : ''}`;
-      }
-      result.push({ name, folder: parents.join(' / '), method: typeof request === 'string' ? 'GET' : String(request?.method || 'GET'), url: renderedUrl });
+      result.push({ name, folder: parents.join(' / '), method: requestMethod(item.request), url: requestUrl(item.request) });
     }
   }
   visit(collection.item, []);
