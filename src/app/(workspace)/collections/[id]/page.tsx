@@ -5,8 +5,14 @@ import { uuidInput } from '@/domain/inputs';
 import { parseCollection, requestSummaries } from '@/domain/collections';
 import { getCollection } from '@/server/workspace';
 import { formatDate } from '@/lib/format';
+import { canAccess } from '@/domain/access';
+import { ActionForm } from '@/components/action-form';
+import { CollectionFileInput } from '@/components/collection-file-input';
+import { uploadUpdate } from '@/app/actions/updates';
 
-export default async function Collection({ params }: { params: Promise<{ id: string }> }) {
+export default async function Collection({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ published?: string }>;
+}) {
   const { db, actor } = await requireActor();
   let id: string;
   try { id = uuidInput((await params).id); } catch { notFound(); }
@@ -15,12 +21,25 @@ export default async function Collection({ params }: { params: Promise<{ id: str
   const { collection, latest, history } = detail;
   const requests = requestSummaries(parseCollection(latest.document));
   const cleared = latest.cleared_secrets;
+  const canUpload = canAccess(actor, 'upload', collection.project_id, actor.grants);
+  const { published } = await searchParams;
   return <><Link className="back-link" href={`/projects/${collection.project_id}`}>← Back to project</Link>
     <header className="page-header"><p className="eyebrow">POSTMAN COLLECTION</p><h1>{collection.name}</h1>
       <p className="muted">Revision {latest.revision} · {requests.length} requests · {formatDate(latest.published_at)} · {latest.publisher_name}</p>
     </header>
-    <a className="download-link" href={`/collections/${id}/download`}>Download latest collection</a>
-    <p className="caption">&ldquo;Latest&rdquo; means the most recently published revision.</p>
+    {published && <p className="notice" role="status">Revision {latest.revision} is published.</p>}
+    <div className="content-split"><div>
+      <a className="download-link" href={`/collections/${id}/download`}>Download latest collection</a>
+      <p className="caption">&ldquo;Latest&rdquo; means the most recently published revision.</p>
+    </div>
+    {canUpload && <section className="panel"><h2>Upload an update</h2>
+      <p className="muted">You can upload only the requests that changed. Everything else is kept. You will see a preview before anything is published.</p>
+      <ActionForm action={uploadUpdate} label="Preview changes">
+        <input type="hidden" name="collectionId" value={id} />
+        <CollectionFileInput />
+        <label>Change note<textarea name="note" maxLength={2000} rows={3} placeholder="For example: Sprint 12, new refund fields" /></label>
+      </ActionForm>
+    </section>}</div>
     {cleared.length > 0 && <section className="notice" aria-labelledby="cleared-title">
       <strong id="cleared-title">{cleared.length} secret {cleared.length === 1 ? 'value was' : 'values were'} removed on upload.</strong>
       <p>Fill these in on your own computer after importing into Postman:</p>
