@@ -1,24 +1,130 @@
+<p align="center"><img src="assets/banner.svg" alt="Kole-Kapi: one home for your team's API collections, hosted on your own network" width="100%"></p>
+
 # Kole-Kapi
 
-Central API Repository untuk menyimpan dan membagikan Postman Collection serta Environment melalui halaman project dengan login.
+**One home for your team's API collections, hosted on your own network.**
 
-## Status
+[![License: MIT](https://img.shields.io/badge/license-MIT-14b8a6.svg)](LICENSE) ![Status: early development](https://img.shields.io/badge/status-early%20development-f59e0b.svg) ![Self-hosted](https://img.shields.io/badge/hosting-self--hosted-0f766e.svg)
 
-Tahap persiapan. Belum ada implementasi aplikasi, database, atau deployment. Aplikasi membutuhkan lingkungan dev dan production yang terpisah.
+Kole-Kapi (from the Indonesian *"kolek API"*, "collect API") is a self-hosted tool where technical teams keep their latest Postman collections and environments, together with the full history. Developers publish, and everyone else can always find and download the current version.
 
-## Acuan project
+> **Status: early development.** Work on the first MVP stage is in progress on a feature branch and is not ready to use yet. The MVP scope is in the [backlog](Phase_01/backlog-01.md).
 
-[Backlog MVP](Phase_01/backlog-01.md) menjadi acuan scope dan kriteria selesai. Dokumen usulan teknologi dan rencana implementasi disimpan lokal di `docs/` dan tidak disertakan dalam repository.
+---
 
-## Keamanan repository
+## Why Kole-Kapi exists
 
-File konfigurasi `.env`, kunci privat, backup, upload pengguna, serta konfigurasi lokal dikecualikan melalui `.gitignore`. File contoh `.env.example` hanya boleh berisi nilai contoh tanpa rahasia.
+APIs change every sprint, but the documentation around them often falls behind.
 
-## Aturan utama
+- **"Which file is the latest?"** Collections get shared over chat, email, or drives, and nobody is sure which copy is current.
+- **New team members get lost.** Someone who just joined has no single place to find the APIs the team uses, so they have to ask around and wait.
+- **Updates overwrite each other.** When one developer exports only the endpoints they changed, the endpoints someone else worked on can disappear.
+- **Collaboration features in API tools can change.** In hosted API clients, team features depend on the vendor's plans and policies. These can limit team size or change over time, so they are risky as the team's only record.
 
-- Data milik workspace dan tetap tersedia ketika uploader dinonaktifkan.
-- Request yang tidak disertakan pada pembaruan tetap dipertahankan.
-- Setiap publish menghasilkan revisi utuh; revisi lama tetap dapat diunduh.
-- Terbaru berarti revisi terakhir yang dipublikasikan.
-- Environment merupakan template tanpa nilai variabel rahasia yang ditandai.
-- Fitur di luar backlog dicatat sebagai usulan, bukan bagian implementasi MVP.
+Kole-Kapi lives inside your company's network, so your team keeps control of its own API documentation.
+
+## Who it is for
+
+| Role | What they get |
+| --- | --- |
+| **Developers** | Publish an updated collection in a minute without breaking what others published. |
+| **QA** | Test against the latest collection and environment, with older revisions available when needed. |
+| **BA and PO** | See which APIs exist and what changed without asking a developer to resend files. |
+| **New team members** | Find everything they need to start calling the team's APIs on one page per project. |
+| **IT and Security** | Run it on their own servers, where data never leaves and no secrets are stored (see [Security](#security)). |
+
+## How is this different?
+
+**Kole-Kapi does not replace Postman. It makes sure everyone on the team has the same, latest collection.**
+
+| What makes it different | Why it matters |
+| --- | --- |
+| **Keep your current tools** | Everyone keeps using Postman, even on the free plan. Kole-Kapi is the shared shelf where the latest version is kept. |
+| **Partial updates without losing endpoints** | Uploading only the endpoints you changed never deletes the others. A preview shows the result, and a person confirms any match the system is unsure about. Shared folders and plain Git do not do this for you. |
+| **Made for the whole team, not only developers** | BA, PO, QA, and new members open a project page and click download. They do not need Git or a paid account. |
+| **Secrets are cleared automatically** | Tokens, passwords, and API keys are removed on upload, so the team shares the structure of its APIs without sharing credentials. |
+| **Self-hosted and focused** | It runs on your internal network and does one job well instead of trying to be another API client. |
+
+## How it works
+
+1. **A developer uploads** a Postman collection, for example with endpoints **A, B, and C**.
+2. **Next sprint, another developer uploads only B and C** with changes.
+3. **Kole-Kapi shows a preview** of what is new, what changed, and what stays as it is.
+4. **After publishing, the latest collection contains A, the new B, and the new C.** A is not lost.
+5. **Anyone with access can download** the latest version, or any earlier revision, and import it back into Postman.
+
+<p align="center"><img src="assets/how-it-works.svg" alt="Revision 1 has A, B and C. A new upload has only changed B and C. The preview keeps A and updates B and C. Revision 2 has A, the new B and the new C." width="100%"></p>
+
+"Latest" means **the most recently published revision**. It does not guarantee that the API has been tested or deployed.
+
+## Key features (MVP)
+
+- **Projects:** Group collections and environments by application.
+- **Safe partial updates:** Endpoints missing from an upload are kept. A person must remove an endpoint on purpose.
+- **Preview before publish:** See which requests were added, changed, left unchanged, or are missing from the upload. A person must confirm any match the system is unsure about.
+- **Full revision history:** Each publish creates a numbered revision with notes, the time, and the uploader. Older revisions stay downloadable.
+- **Environments as templates:** Share base URLs and variable names. Each person fills in their own tokens on their own computer.
+- **Roles:** Each project has Admin, Editor, and Viewer roles.
+- **Team-owned data:** Collections and environments stay when the person who uploaded them leaves the team.
+- **Secret clearing:** Token, password, and API key values are removed from collections and environments on upload.
+
+### Proposed after the MVP
+
+These ideas build on what makes Kole-Kapi different. They are proposals, not commitments.
+
+- **Plain-language change summary:** Each revision gets a readable summary, such as "2 endpoints added, 1 changed", so BA and PO can follow API changes sprint by sprint.
+- **Start-here page for new members:** Each project has one page with the collections to download, the environments to use, and the variables each person must fill in.
+- **OpenAPI import:** Teams that already write OpenAPI specifications can publish them alongside Postman collections.
+
+The MVP does not include other formats (Insomnia, OpenAPI), running or testing APIs, a request editor, Git sync, comments, or approvals. The [backlog](Phase_01/backlog-01.md) has the full list.
+
+## Self-hosted by design
+
+You run Kole-Kapi yourself. We provide the software and the setup guide, and your company provides the server.
+
+- **Runs on your internal network.** Once installed, it works without internet access.
+- **Planned setup:** one command starts it with Docker Compose, PostgreSQL, and local file storage.
+- **Planned login:** your company's single sign-on (OIDC, such as Keycloak, Google Workspace, or Microsoft Entra ID), or local accounts for small teams.
+- **No limit on team size**, because it runs on your own infrastructure.
+
+Installation instructions will be added with the first release.
+
+## Security
+
+Collections often contain tokens and passwords by accident. Kole-Kapi is designed so that it stores collections without storing those secrets.
+
+- **Secrets are removed on upload.** Token, password, and API key values are cleared before saving, and only the variable names are kept. The preview shows what was cleared.
+- **The server checks access for every action**, including every download.
+- **Files are private.** Download links expire shortly after they are created, and are only created after the access check.
+- **Uploads are validated.** Kole-Kapi only accepts valid Postman JSON below a size limit, and never runs scripts inside collections.
+- **Activity log:** Kole-Kapi records who uploaded, published, downloaded, or changed access, and when.
+- **Deactivated members lose access immediately.**
+
+Please do not report vulnerabilities in a public issue. Contact the maintainer privately through GitHub instead.
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| **API** | A way for one application to talk to another, for example "get the list of users". |
+| **Collection** | A Postman file that lists a team's API requests with their address, method, headers, and example bodies. |
+| **Request** | One entry in a collection, for example `GET /users`. |
+| **Environment** | A Postman file with variables such as the base URL for Development or Staging. |
+| **Revision** | One saved, numbered version of a collection or environment. |
+| **Publish** | To save a reviewed upload as the new latest revision. |
+| **Self-hosted** | Installed and run on your company's own servers instead of a vendor's cloud. |
+
+## Roadmap
+
+1. **Basic flow:** login, projects, first upload, download, and history.
+2. **Safe partial updates:** preview, request matching, merging, and protection against overwriting.
+3. **Pilot ready:** environments, backup and restore, and an end-to-end test with a real team.
+4. **Self-hosting package:** Docker Compose, SSO setup, and an installation guide.
+
+## Contributing
+
+Kole-Kapi is at an early stage. Please share ideas and feedback through GitHub issues. Ideas outside the backlog are recorded as proposals, not added to the MVP.
+
+## License
+
+Kole-Kapi is released under the [MIT License](LICENSE).

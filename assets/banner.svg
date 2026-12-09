@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Kole-Kapi: one home for your team's API collections">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#134e4a"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <g opacity="0.08" stroke="#ffffff">
+    <circle cx="1080" cy="40" r="140" fill="none" stroke-width="2"/>
+    <circle cx="1080" cy="40" r="200" fill="none" stroke-width="2"/>
+  </g>
+  <!-- stacked collections mark -->
+  <g transform="translate(90 78)">
+    <rect x="28" y="0" width="140" height="44" rx="10" fill="#99f6e4" opacity="0.45"/>
+    <rect x="14" y="28" width="150" height="48" rx="10" fill="#5eead4" opacity="0.7"/>
+    <rect x="0" y="60" width="164" height="104" rx="12" fill="url(#card)"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700">
+      <rect x="16" y="78" width="46" height="20" rx="5" fill="#0f172a"/><text x="25" y="93" fill="#5eead4">GET</text>
+      <rect x="70" y="80" width="78" height="16" rx="4" fill="#0f172a" opacity="0.35"/>
+      <rect x="16" y="106" width="50" height="20" rx="5" fill="#0f172a"/><text x="22" y="121" fill="#fbbf24">POST</text>
+      <rect x="74" y="108" width="62" height="16" rx="4" fill="#0f172a" opacity="0.35"/>
+      <rect x="16" y="134" width="46" height="20" rx="5" fill="#0f172a"/><text x="25" y="149" fill="#93c5fd">PUT</text>
+      <rect x="70" y="136" width="70" height="16" rx="4" fill="#0f172a" opacity="0.35"/>
+    </g>
+  </g>
+  <g font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif">
+    <text x="320" y="142" font-size="68" font-weight="800" fill="#ffffff">Kole-Kapi</text>
+    <text x="322" y="188" font-size="26" fill="#ccfbf1">One home for your team's API collections,</text>
+    <text x="322" y="222" font-size="26" fill="#ccfbf1">hosted on your own network.</text>
+    <text x="322" y="268" font-size="17" fill="#5eead4" letter-spacing="1">from "kolek API" · collect API · self-hosted · open source</text>
+  </g>
+</svg>
