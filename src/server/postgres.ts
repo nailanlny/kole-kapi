@@ -18,7 +18,8 @@ function wrap(sql: Client, inTransaction: boolean): Db {
 
 /** Connects to PostgreSQL and applies pending migrations before returning. */
 export async function openDatabase(url: string): Promise<{ db: Db; close: () => Promise<void> }> {
-  const sql = postgres(url, { max: 10, onnotice: () => undefined });
+  const max = Number(process.env.DATABASE_POOL_MAX) || 10;
+  const sql = postgres(url, { max, onnotice: () => undefined });
   // Migrations use one reserved connection, so a failed migration is rolled back on that same connection.
   const connection = await sql.reserve();
   try {

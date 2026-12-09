@@ -38,7 +38,7 @@ export async function startUpdate(db: Db, actor: Actor,
   await db.query('delete from pending_uploads where expires_at <= now()');
   const [{ id }] = await db.query<{ id: string }>(
     `insert into pending_uploads(collection_id, document, change_note, cleared_secrets, created_by, expires_at)
-     values ($1, $2, $3, $4, $5, now() + make_interval(hours => $6)) returning id`,
+     values ($1, $2, $3, $4::text::jsonb, $5, now() + make_interval(hours => $6)) returning id`,
     [collection.id, JSON.stringify(document), note, JSON.stringify(cleared), actor.id, PENDING_HOURS]);
   return id;
 }
@@ -115,11 +115,11 @@ export async function publishUpdate(db: Db, actor: Actor, uploadId: string, base
     const revision = latest.revision + 1;
     await tx.query(
       `insert into collection_revisions(collection_id, revision, document, change_note, published_by, publisher_name, cleared_secrets)
-       values ($1, $2, $3, $4, $5, $6, $7)`,
+       values ($1, $2, $3, $4, $5, $6, $7::text::jsonb)`,
       [found.collection.id, revision, JSON.stringify(document), found.pending.change_note, actor.id, actor.display_name, JSON.stringify(cleared)]);
     await tx.query('delete from pending_uploads where id = $1', [uploadId]);
     await tx.query(
-      `insert into activity_log(actor_id, action, project_id, target_id, details) values ($1, 'collection_published', $2, $3, $4)`,
+      `insert into activity_log(actor_id, action, project_id, target_id, details) values ($1, 'collection_published', $2, $3, $4::text::jsonb)`,
       [actor.id, found.collection.project_id, found.collection.id, JSON.stringify({ revision, ...merged.summary })]);
     return { collectionId: found.collection.id, revision, summary: merged.summary };
   });

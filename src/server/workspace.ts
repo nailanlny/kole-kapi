@@ -25,7 +25,7 @@ const can = (actor: Actor, action: Action, projectId?: string) => canAccess(acto
 const need = (actor: Actor, action: Action, projectId?: string) => requireAccess(actor, action, projectId, actor.grants);
 
 async function log(db: Db, actor: Actor, action: string, projectId: string | null, targetId: string | null, details: object = {}) {
-  await db.query('insert into activity_log(actor_id, action, project_id, target_id, details) values ($1, $2, $3, $4, $5)',
+  await db.query('insert into activity_log(actor_id, action, project_id, target_id, details) values ($1, $2, $3, $4, $5::text::jsonb)',
     [actor.id, action, projectId, targetId, JSON.stringify(details)]);
 }
 
@@ -158,7 +158,7 @@ export async function publishNewCollection(db: Db, actor: Actor,
         'insert into collections(project_id, name) values ($1, $2) returning id', [input.projectId, name]);
       await tx.query(
         `insert into collection_revisions(collection_id, revision, document, change_note, published_by, publisher_name, cleared_secrets)
-         values ($1, 1, $2, $3, $4, $5, $6)`,
+         values ($1, 1, $2, $3, $4, $5, $6::text::jsonb)`,
         [id, JSON.stringify(document), note, actor.id, actor.display_name, JSON.stringify(cleared)]);
       await log(tx, actor, 'collection_published', input.projectId, id, { revision: 1, cleared: cleared.length });
       return { id, cleared };
