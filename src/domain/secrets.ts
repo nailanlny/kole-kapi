@@ -12,7 +12,7 @@
 type Json = unknown;
 type Entry = { key?: unknown; value?: unknown; disabled?: unknown };
 
-const SECRET_NAME = /(secret|token|pass(word|wd)?|pwd|credential|private[-_]?key|auth[-_]?key|access[-_]?key|api[-_]?key|apikey|session|cookie|signature)/i;
+export const SECRET_NAME = /(secret|token|pass(word|wd)?|pwd|credential|private[-_]?key|auth[-_]?key|access[-_]?key|api[-_]?key|apikey|session|cookie|signature)/i;
 const SECRET_HEADER = /^(authorization|proxy-authorization|cookie|x-api-key|x-auth-token)$/i;
 const ONLY_VARIABLE = /^\s*(?:(?:bearer|basic|token|digest)\s+)?(?:\{\{[^{}]+\}\})?\s*$/i;
 
@@ -25,7 +25,7 @@ export interface ClearResult<T> {
 const isObject = (value: Json): value is Record<string, Json> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function holdsSecret(value: unknown): boolean {
+export function holdsSecret(value: unknown): boolean {
   if (typeof value === 'number') return true;
   return typeof value === 'string' && !ONLY_VARIABLE.test(value);
 }
