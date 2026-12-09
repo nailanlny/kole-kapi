@@ -8,7 +8,7 @@
 
 Kole-Kapi (from the Indonesian *"kolek API"*, "collect API") is a self-hosted tool where technical teams keep their latest Postman collections and environments, together with the full history. Developers publish, and everyone else can always find and download the current version.
 
-> **Status: early development.** Work on the first MVP stage is in progress on a feature branch and is not ready to use yet. The MVP scope is in the [backlog](Phase_01/backlog-01.md).
+> **Status: early development.** Sign-in, projects, members, publishing a collection, downloads, revision history, secret clearing and the activity log work. Partial updates with a preview (Stage 2 of the [backlog](Phase_01/backlog-01.md)) are next. Not ready for production use yet.
 
 ---
 
@@ -83,24 +83,59 @@ The MVP does not include other formats (Insomnia, OpenAPI), running or testing A
 You run Kole-Kapi yourself. We provide the software and the setup guide, and your company provides the server.
 
 - **Runs on your internal network.** Once installed, it works without internet access.
-- **Planned setup:** one command starts it with Docker Compose, PostgreSQL, and local file storage.
-- **Planned login:** your company's single sign-on (OIDC, such as Keycloak, Google Workspace, or Microsoft Entra ID), or local accounts for small teams.
+- **One command to start:** Docker Compose runs the app and PostgreSQL. The database is not exposed outside the containers.
+- **Login:** local accounts today. Single sign-on through your company's identity provider (OIDC, such as Keycloak, Google Workspace, or Microsoft Entra ID) is planned.
 - **No limit on team size**, because it runs on your own infrastructure.
 
-Installation instructions will be added with the first release.
+## Getting started
+
+You need a server on your network with [Docker](https://docs.docker.com/get-docker/) and Docker Compose.
+
+```bash
+git clone https://github.com/nailanlny/kole-kapi.git
+cd kole-kapi
+cp .env.example .env
+# Edit .env: set POSTGRES_PASSWORD (letters and digits) and KOLE_PUBLIC_URL (the address people will open).
+docker compose up -d --build
+docker compose exec app node scripts/create-admin.ts --email you@company.example --name "Your Name"
+```
+
+The last command prints an initial password once. Open `KOLE_PUBLIC_URL`, sign in, then add your team under **Members** and create your first project.
+
+**HTTPS:** put Kole-Kapi behind your usual reverse proxy (for example nginx or Traefik) and set `KOLE_PUBLIC_URL` to the `https://` address. Sign-in cookies are then marked Secure.
+
+**Backups:** everything lives in PostgreSQL. A simple daily backup:
+
+```bash
+docker compose exec -T db pg_dump -U kole_kapi kole_kapi > kole-kapi-$(date +%F).sql
+```
+
+Restore into a fresh install with `docker compose exec -T db psql -U kole_kapi kole_kapi < kole-kapi-YYYY-MM-DD.sql`. Try a restore before you rely on it.
+
+### Development
+
+Requires Node.js 24 or newer and a PostgreSQL 14+ database.
+
+```bash
+npm install
+DATABASE_URL=postgres://user:password@localhost:5432/kole_kapi npm run dev
+npm test          # uses an in-memory PostgreSQL (PGlite); no database needed
+npm run typecheck
+```
 
 ## Security
 
 Collections often contain tokens and passwords by accident. Kole-Kapi is designed so that it stores collections without storing those secrets.
 
-- **Secrets are removed on upload.** Token, password, and API key values are cleared before saving, and only the variable names are kept. The preview shows what was cleared.
+- **Secrets are removed on upload.** Token, password, and API key values in auth settings, headers, variables, query parameters and URLs are cleared before saving. Variable references such as `{{token}}` are kept. The collection page lists where values were removed. Secrets typed into request bodies or scripts are not detected yet.
 - **The server checks access for every action**, including every download.
-- **Files are private.** Download links expire shortly after they are created, and are only created after the access check.
+- **Downloads are private.** Every download goes through the server, which checks the member's current access first. There are no public links.
 - **Uploads are validated.** Kole-Kapi only accepts valid Postman JSON below a size limit, and never runs scripts inside collections.
 - **Activity log:** Kole-Kapi records who uploaded, published, downloaded, or changed access, and when.
-- **Deactivated members lose access immediately.**
+- **Deactivated members lose access immediately.** All their sessions end.
+- **Passwords and sessions:** passwords are hashed with scrypt, only a hash of each session token is stored, and repeated failed sign-ins lock the email for 15 minutes.
 
-Please do not report vulnerabilities in a public issue. Contact the maintainer privately through GitHub instead.
+Please do not report vulnerabilities in a public issue. See [SECURITY.md](SECURITY.md).
 
 ## Glossary
 
@@ -116,14 +151,14 @@ Please do not report vulnerabilities in a public issue. Contact the maintainer p
 
 ## Roadmap
 
-1. **Basic flow:** login, projects, first upload, download, and history.
+1. ✅ **Basic flow:** login, projects, first upload, download, history, secret clearing, and the activity log.
 2. **Safe partial updates:** preview, request matching, merging, and protection against overwriting.
-3. **Pilot ready:** environments, backup and restore, and an end-to-end test with a real team.
-4. **Self-hosting package:** Docker Compose, SSO setup, and an installation guide.
+3. **Pilot ready:** environments, a tested backup and restore, and an end-to-end test with a real team.
+4. **Self-hosting extras:** single sign-on (OIDC) and an installation guide for common setups. Docker Compose is already included.
 
 ## Contributing
 
-Kole-Kapi is at an early stage. Please share ideas and feedback through GitHub issues. Ideas outside the backlog are recorded as proposals, not added to the MVP.
+Contributions are welcome. Kole-Kapi is meant to be adopted and run by each team on its own infrastructure, so improvements that help self-hosting are especially useful. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
