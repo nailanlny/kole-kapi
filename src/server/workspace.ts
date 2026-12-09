@@ -211,12 +211,13 @@ export async function recentActivity(db: Db, actor: Actor, limit = 200): Promise
   need(actor, 'manageMembers');
   return db.query<ActivityRow>(
     `select a.at, a.action, actor.display_name as actor_name, p.name as project_name,
-       coalesce(target_member.display_name, target_collection.name, target_project.name) as target_name, a.details
+       coalesce(target_member.display_name, target_collection.name, target_environment.name, target_project.name) as target_name, a.details
      from activity_log a
      left join members actor on actor.id = a.actor_id
      left join projects p on p.id = a.project_id
      left join members target_member on target_member.id = a.target_id
      left join collections target_collection on target_collection.id = a.target_id
+     left join environments target_environment on target_environment.id = a.target_id
      left join projects target_project on target_project.id = a.target_id
      order by a.at desc, a.id desc limit $1`, [Math.min(Math.max(limit, 1), 1000)]);
 }

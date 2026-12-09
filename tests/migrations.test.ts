@@ -36,12 +36,12 @@ async function seed(db: PGlite) {
 test('migrations apply once and are skipped on the next start', async () => {
   const db = new PGlite();
   try {
-    assert.deepEqual(await migrate(client(db)), ['0001_initial.sql', '0002_pending_uploads.sql']);
+    assert.deepEqual(await migrate(client(db)), ['0001_initial.sql', '0002_pending_uploads.sql', '0003_environments.sql']);
     assert.deepEqual(await migrate(client(db)), []);
     const tables = (await db.query<{ table_name: string }>(
       "select table_name from information_schema.tables where table_schema = 'public' order by 1")).rows.map(row => row.table_name);
-    assert.deepEqual(tables, ['activity_log', 'collection_revisions', 'collections', 'login_attempts',
-      'members', 'pending_uploads', 'project_members', 'projects', 'schema_migrations', 'sessions']);
+    assert.deepEqual(tables, ['activity_log', 'collection_revisions', 'collections', 'environment_revisions', 'environments', 'login_attempts',
+      'members', 'pending_environment_uploads', 'pending_uploads', 'project_members', 'projects', 'schema_migrations', 'sessions']);
   } finally {
     await db.close();
   }
