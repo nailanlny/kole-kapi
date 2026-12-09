@@ -8,7 +8,7 @@
 
 Kole-Kapi (from the Indonesian *"kolek API"*, "collect API") is a self-hosted tool where technical teams keep their latest Postman collections and environments, together with the full history. Developers publish, and everyone else can always find and download the current version.
 
-> **Status: early development.** Sign-in, projects, members, publishing collections, partial updates with a preview, downloads, revision history, secret clearing and the activity log work. Environments and pilot readiness (Stage 3 of the [backlog](Phase_01/backlog-01.md)) are next. Not ready for production use yet.
+> **Status: ready for a pilot.** All MVP stages in the [backlog](Phase_01/backlog-01.md) are built: sign-in, projects, members, collections with partial updates and a preview, environments, downloads, revision history, secret clearing, the activity log, and backup scripts. Try it with one team before wider use.
 
 ---
 
@@ -104,13 +104,14 @@ The last command prints an initial password once. Open `KOLE_PUBLIC_URL`, sign i
 
 **HTTPS:** put Kole-Kapi behind your usual reverse proxy (for example nginx or Traefik) and set `KOLE_PUBLIC_URL` to the `https://` address. Sign-in cookies are then marked Secure.
 
-**Backups:** everything lives in PostgreSQL. A simple daily backup:
+**Backups:** everything lives in PostgreSQL. Run these from the folder with `docker-compose.yml`:
 
 ```bash
-docker compose exec -T db pg_dump -U kole_kapi kole_kapi > kole-kapi-$(date +%F).sql
+./scripts/backup.sh                       # writes backups/kole-kapi-<date>.sql.gz
+./scripts/restore.sh backups/kole-kapi-<date>.sql.gz   # replaces all data, asks first
 ```
 
-Restore into a fresh install with `docker compose exec -T db psql -U kole_kapi kole_kapi < kole-kapi-YYYY-MM-DD.sql`. Try a restore before you rely on it.
+Schedule the backup every night (for example `0 2 * * * cd /opt/kole-kapi && ./scripts/backup.sh`) and copy the files to another machine. **Try a restore on a test install before you rely on it.**
 
 ### Development
 
@@ -153,7 +154,7 @@ Please do not report vulnerabilities in a public issue. See [SECURITY.md](SECURI
 
 1. ✅ **Basic flow:** login, projects, first upload, download, history, secret clearing, and the activity log.
 2. ✅ **Safe partial updates:** preview, request matching, merging, and protection against overwriting.
-3. **Pilot ready:** environments, a tested backup and restore, and an end-to-end test with a real team.
+3. ✅ **Pilot ready:** environments, backup and restore scripts, and an automated end-to-end test of the pilot checklist. Next: a pilot with a real team.
 4. **Self-hosting extras:** single sign-on (OIDC) and an installation guide for common setups. Docker Compose is already included.
 
 ## Contributing
